@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ur" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KMS Medical Store</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f3f6fa;margin:0;color:#172033}
+header{background:#075b9b;color:white;padding:18px;text-align:center}
+main{padding:14px;max-width:850px;margin:auto}.card{background:white;border-radius:12px;padding:14px;margin:12px 0;box-shadow:0 2px 8px #0001}
+input,button{padding:11px;margin:5px 0;border:1px solid #ccd5df;border-radius:8px;font-size:16px;box-sizing:border-box}
+input{width:100%}button{background:#075b9b;color:white;border:0;cursor:pointer;width:100%}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metric{font-size:22px;font-weight:bold;color:#075b9b}
+small{color:#596579}
+</style></head><body>
+<header><h2>KMS میڈیکل اسٹور</h2><div>آف لائن اسٹاک اور سیلز ریکارڈ</div></header>
+<main>
+<div class="card"><h3>اسٹاک میں دوا شامل کریں</h3>
+<input id="name" placeholder="دوا کا نام"><div class="row">
+<input id="qty" type="number" min="0" placeholder="تعداد">
+<input id="cost" type="number" min="0" placeholder="خرید قیمت">
+</div><input id="expiry" type="date"><button onclick="addMedicine()">اسٹاک میں شامل کریں</button></div>
+<div class="card"><h3>فروخت درج کریں</h3>
+<input id="saleName" placeholder="دوا کا نام">
+<div class="row"><input id="saleQty" type="number" min="1" placeholder="فروخت تعداد">
+<input id="salePrice" type="number" min="0" placeholder="فی عدد فروخت قیمت"></div>
+<button onclick="sellMedicine()">فروخت محفوظ کریں</button></div>
+<div class="card"><h3>خلاصہ</h3><div class="row">
+<div>کل ادویات <div class="metric" id="items">0</div></div>
+<div>کل اسٹاک <div class="metric" id="units">0</div></div>
+</div><div>اندازاً منافع: <b id="profit">0</b></div></div>
+<div class="card"><h3>اسٹاک کی فہرست</h3><div id="list">ابھی کوئی دوا شامل نہیں۔</div></div>
+<div class="card"><button onclick="backup()">بیک اپ JSON ڈاؤن لوڈ کریں</button><small>ڈیٹا اسی موبائل میں محفوظ ہوتا ہے۔ ایپ کا ڈیٹا صاف کرنے سے پہلے بیک اپ ضرور لیں۔</small></div>
+</main>
+<script>
+let db=JSON.parse(localStorage.getItem('kms_db')||'{"items":[],"profit":0}');
+function save(){localStorage.setItem('kms_db',JSON.stringify(db));render()}
+function addMedicine(){
+ let n=document.getElementById('name').value.trim(),q=+document.getElementById('qty').value,c=+document.getElementById('cost').value,e=document.getElementById('expiry').value;
+ if(!n||q<=0||c<0){alert('دوا کا نام، درست تعداد اور خرید قیمت درج کریں۔');return}
+ let x=db.items.find(i=>i.name.toLowerCase()===n.toLowerCase());
+ if(x){x.qty+=q;x.cost=c;x.expiry=e}else db.items.push({name:n,qty:q,cost:c,expiry:e});
+ save();document.getElementById('name').value='';document.getElementById('qty').value='';document.getElementById('cost').value='';
+}
+function sellMedicine(){
+ let n=document.getElementById('saleName').value.trim(),q=+document.getElementById('saleQty').value,p=+document.getElementById('salePrice').value;
+ let x=db.items.find(i=>i.name.toLowerCase()===n.toLowerCase());
+ if(!x||q<=0||q>x.qty||p<0){alert('دوا موجود نہیں یا فروخت کی تعداد درست نہیں۔');return}
+ db.profit+=(p-x.cost)*q;x.qty-=q;save();
+}
+function render(){
+ document.getElementById('items').textContent=db.items.length;
+ document.getElementById('units').textContent=db.items.reduce((a,b)=>a+b.qty,0);
+ document.getElementById('profit').textContent=db.profit.toFixed(2);
+ document.getElementById('list').innerHTML=db.items.length?db.items.map(i=>`<p><b>${esc(i.name)}</b> — مقدار: ${i.qty} — خرید: ${i.cost} — میعاد: ${i.expiry||'درج نہیں'}</p>`).join(''):'ابھی کوئی دوا شامل نہیں۔';
+}
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function backup(){let b=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='KMS-backup.json';a.click();URL.revokeObjectURL(a.href)}
+render();
+</script></body></html>

@@ -1,3 +1,12 @@
-plugins {
-    id 'com.android.application' version '8.6.1' apply false
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.kms.medicalstore'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.kms.medicalstore'
+        minSdk 23
+        targetSdk 28
+        versionCode 1
+        versionName '1.0'
+    }
 }
